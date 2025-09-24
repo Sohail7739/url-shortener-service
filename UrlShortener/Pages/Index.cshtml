@@ -1,0 +1,44 @@
+@page
+@model UrlShortener.Pages.IndexModel
+@{
+    ViewData["Title"] = "URL Shortener";
+}
+<div class="container" style="max-width:720px;margin-top:40px;">
+    <h1>URL Shortener</h1>
+    <form method="post">
+        <div class="mb-3">
+            <label for="OriginalUrl" class="form-label">Long URL</label>
+            <input asp-for="OriginalUrl" class="form-control" placeholder="https://example.com/very/long/url" />
+            <span asp-validation-for="OriginalUrl" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label for="ExpiresAtUtc" class="form-label">Expires At (optional)</label>
+            <input asp-for="ExpiresAtUtc" type="datetime-local" class="form-control" />
+        </div>
+        <button class="btn btn-primary" type="submit">Shorten</button>
+    </form>
+    @if (!string.IsNullOrEmpty(Model.CreatedShortUrl))
+    {
+        <div class="alert alert-success mt-3">
+            Short URL: <a href="@Model.CreatedShortUrl" target="_blank">@Model.CreatedShortUrl</a>
+        </div>
+    }
+
+    <h2 class="mt-4">Recent Links</h2>
+    <table class="table table-striped">
+        <thead><tr><th>Code</th><th>Original</th><th>Visits</th><th>Expires</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Recent)
+        {
+            <tr>
+                <td><a href="/@s.Code" target="_blank">@s.Code</a></td>
+                <td style="max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">@s.OriginalUrl</td>
+                <td>@s.VisitCount</td>
+                <td>@(s.ExpiresAtUtc?.ToString("u") ?? "-")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+
